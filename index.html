@@ -167,7 +167,51 @@ body .pricing-note{margin-top:2px;margin-bottom:4px;padding-bottom:2px}
 @media(min-width:1450px){
 body .metrics{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
 }
-</style></head>
+</style><style data-combined-mix>
+body .breakdown-heading{margin-block:4px 3px}
+body .breakdown-grid :is(#combinations,#colors){max-height:none;overflow:visible;scrollbar-gutter:auto}
+body .breakdown-grid #geography{overflow:auto}
+body #vehicle-table .results{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px 10px;padding-block:5px 4px}
+body #vehicle-table .results>div:first-child{margin-right:auto}
+body #vehicle-table :is(#csv-status,#export-status):empty{display:none}
+.combined-pricing{font-size:12px}
+.combined-pricing>summary{cursor:pointer;white-space:nowrap;padding-block:5px}
+.combined-pricing[open]{flex-basis:100%}
+body .combined-pricing .pricing-note{padding:0;margin:4px 0}
+@media(min-width:1051px){
+body .breakdown-grid{align-items:stretch}
+body .breakdown-grid>.panel:last-child{display:flex;flex-direction:column}
+body .breakdown-grid #geography{display:block;flex:1 1 0;min-height:72px;max-height:none;contain:size}
+}
+@media(min-width:900px) and (pointer:fine){
+body .breakdown-grid :is(#combinations,#colors) .bar-row{grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;padding-block:2px;min-height:0}
+body .breakdown-grid :is(#combinations,#colors) .bar-track{grid-column:1/-1;height:3px}
+}
+</style><style data-stable-mix>body .stable-mix :is(#combinations,#colors){max-height:none;overflow:visible;scrollbar-gutter:auto}
+body .stable-mix .mix-state-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:0 12px 4px;font-size:11px}
+body .stable-mix .mix-state-tools[hidden]{display:none}
+.mix-state-count{margin-right:auto}
+.mix-state-tools button{padding:4px 6px;font-size:11px}
+.stable-mix .bar-row[aria-pressed="true"]{background:#dcefe9;box-shadow:inset 3px 0 #147d71}
+body .stable-mix #geography{overflow:auto;overscroll-behavior:contain}
+@media(min-width:1051px){
+body .stable-mix{align-items:stretch}
+body .stable-mix>.panel{min-height:var(--mix-widest-height,190px)}
+body .stable-mix>.panel:last-child{display:flex;flex-direction:column;min-height:190px}
+body .stable-mix #geography,body .ev3-compact-mix .stable-mix #geography[style]{display:block;height:auto;flex:1 1 0;min-height:108px;max-height:none;contain:size}
+}
+@media(max-width:1050px){
+body .stable-mix>.panel:has(#combinations){min-height:var(--mix-trim-height,85px)}
+body .stable-mix>.panel:has(#colors){min-height:var(--mix-color-height,85px)}
+body .stable-mix #geography,body .ev3-compact-mix .stable-mix #geography[style]{height:190px;max-height:none}
+}
+@media(pointer:coarse){.mix-state-tools button{min-height:38px}}
+
+@media(min-width:1051px){body.ev3-compact-mix .stable-mix{align-items:stretch}}
+@media(min-width:900px) and (pointer:fine){
+body .stable-mix :is(#combinations,#colors) .bar-row{grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;padding-block:2px;min-height:0}
+body .stable-mix :is(#combinations,#colors) .bar-track{grid-column:1/-1;height:3px}
+}</style></head>
 <body><header><div class="brand">EV6 <span>2027 Tracker</span></div><div class="header-links"><a href="#movement">Trends</a><a href="#inventory">Inventory</a><a href="#returns">Reappearances</a><a href="#research">Research</a></div><span class="readonly">Read-only daily snapshot</span></header>
 <main><div class="heading"><div><p class="eyebrow">KIA EV6 &middot; MODEL YEAR 2027 &middot; NATIONAL INVENTORY</p><h1>Inventory &amp; market movement</h1><p class="muted" id="capture"></p></div><div class="snapshot-note" id="freshness"></div></div>
 <section class="metrics" aria-label="Unfiltered snapshot totals" id="metrics"></section><div class="health"><span>59 / 59 search areas &middot; 250-mile radius &middot; Lower 48 grid</span><span>Confirmed retail sales: no independent transaction data</span></div>
@@ -179,7 +223,7 @@ body .metrics{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
 <nav id="views" aria-label="Inventory views"></nav>
 <section class="panel" id="inventory"><section class="favorite-searches"><div class="favorite-heading"><h2>Favorite searches <span id="favorite-count"></span></h2><div class="favorite-actions"><button id="save-search">Save search</button><button id="manage-searches">Manage</button><button id="share-search">Share search</button><button id="import-search">Open shared search</button></div></div><p class="muted">Choose several values per filter, then save a name. One click restores the whole search.</p><div id="saved-list" class="favorite-list"></div><p id="message" role="status" aria-live="polite"></p><p id="favorite-storage" class="muted">Saved in this browser for this 2027 project. No automatic sync.</p><div id="share-box" hidden><label>Shared search<input id="share-link" readonly></label><p class="muted" id="share-note"></p></div></section><div class="filters"><label class="search">Search VIN, dealer, city, ZIP or configuration<input id="search" type="search" placeholder="VIN, dealer, city, color&hellip;" maxlength="160" autocomplete="off"></label><div id="selects"></div><button id="reset">Reset Filters</button></div><div class="scope-bar"><span id="scope-label">All VINs in selected view</span></div></section>
 <div class="breakdown-heading"><h2>Inventory mix</h2><span id="mix-caption" class="muted"></span></div><section class="breakdown-grid"><article class="panel"><div class="panel-heading"><h2>Trim &amp; drivetrain</h2><span class="muted">Select to filter</span></div><div id="combinations" class="bars"></div></article><article class="panel"><div class="panel-heading"><h2>Exterior color</h2><span class="muted">Select to filter</span></div><div id="colors" class="bars"></div></article><article class="panel"><div class="panel-heading"><h2>Geography &amp; dealers</h2><label>Group by<select id="geography-mode"><option value="dealerState">State</option><option value="dealerName">Dealer</option></select></label></div><div id="geography" class="bars"></div></article></section>
-<section class="panel" id="vehicle-table"><div class="results"><div><h2 id="view-title">Current Inventory</h2><p id="result-count" aria-live="polite"></p></div><div class="table-controls"><button id="export" title="Download every matching row in the current view and sort order; includes capture time and filters">Export filtered results (CSV)</button></div></div><p class="pricing-note">Select a VIN for details. Discount = MSRP &minus; Kia feed dealer price; negative differences are labeled Markup. Prices are advertised observations, not transaction prices. Absent vehicles retain explicitly labeled last-observed prices.</p><section id="vehicle-detail" hidden aria-label="Vehicle details"><div class="detail-heading"><h3 id="detail-title"></h3><button id="close-detail">Close details</button></div><div id="detail-content"></div></section><div class="table-scroll" tabindex="0" aria-label="Inventory table, scroll horizontally for more columns"><table><thead id="head"></thead><tbody id="body"></tbody></table></div><div class="pagination"><button id="prev">Previous</button><span id="page" aria-live="polite"></span><button id="next">Next</button></div></section>
+<section class="panel" id="vehicle-table"><div class="results"><div><h2 id="view-title">Current Inventory</h2><p id="result-count" aria-live="polite"></p></div><div class="table-controls"><button id="export" title="Download every matching row in the current view and sort order; includes capture time and filters">Export filtered results (CSV)</button></div><details class="combined-pricing"><summary>About pricing</summary><p class="pricing-note">Select a VIN for details. Discount = MSRP &minus; Kia feed dealer price; negative differences are labeled Markup. Prices are advertised observations, not transaction prices. Absent vehicles retain explicitly labeled last-observed prices.</p></details></div><section id="vehicle-detail" hidden aria-label="Vehicle details"><div class="detail-heading"><h3 id="detail-title"></h3><button id="close-detail">Close details</button></div><div id="detail-content"></div></section><div class="table-scroll" tabindex="0" aria-label="Inventory table, scroll horizontally for more columns"><table><thead id="head"></thead><tbody id="body"></tbody></table></div><div class="pagination"><button id="prev">Previous</button><span id="page" aria-live="polite"></span><button id="next">Next</button></div></section>
 <section class="panel returns-panel" id="returns"><div class="panel-heading"><div><h2>Disappearances &amp; reappearances</h2><p class="muted">EV6 lifecycle &middot; Two complete missing runs to confirm disappearance</p></div><button id="returns-drill">Explore returned VINs</button></div><div id="return-stats" class="return-stats"></div><p class="pricing-note" id="return-note"></p><div id="return-episode-stats" class="return-stats"></div><div class="return-bottom"><div><h3>Observed time to return</h3><div id="return-buckets" class="return-stats"></div><p id="return-duration-note" class="muted"></p></div><div><h3>Dealer continuity on return</h3><p id="dealer-continuity" class="muted"></p></div></div><details><summary>Inspect observed return episodes</summary><div class="history-scroll"><table><thead><tr><th>VIN</th><th>First absent (Eastern)</th><th>Confirmed (Eastern)</th><th>Returned (Eastern)</th><th>Calendar days</th><th>Elapsed hours</th><th>Dealer continuity</th><th>Collection gaps</th></tr></thead><tbody id="return-body"></tbody></table></div></details></section>
 <details id="research" class="history-details"><summary>Full EV6 research: configuration watches, production estimates, gaps, lifecycle and feed integrity</summary><div class="research">
 <header>
@@ -1111,4 +1155,106 @@ function replaceFavorite(name){const replacement=criteria(),root=openManage('Rep
 function removeFavorite(name){const root=openManage('Delete favorite?');root.append(el('p','Delete “'+name+'” from saved searches? Current criteria and inventory stay unchanged.'));const actions=el('div',undefined,'favorite-actions');actions.append(favoriteAction('Delete favorite',()=>{delete saved[name];favoriteCommit('Deleted '+name+'.');manageFavorites();},'favorite-delete'),favoriteAction('Cancel',manageFavorites));root.append(actions);}
 $('manage-searches').onclick=manageFavorites;
 $('favorite-form').onsubmit=e=>{e.preventDefault();try{const text=$('favorite-input').value.trim();if(dialogMode==='save'){const name=favoriteName(text);if(Object.keys(saved).length>=24)throw Error('Delete a saved search before adding another.');Object.defineProperty(saved,name,{value:criteria(),enumerable:true,writable:true,configurable:true});favoriteCommit('Saved '+name+'.');}else{const index=text.indexOf('#search=');if(index<0)throw Error('Paste a shared search URL or #search= fragment.');const raw=decodeURIComponent(text.slice(index+8));if(raw.length>12000)throw Error('Shared search is too large.');apply(JSON.parse(raw));$('message').textContent='Shared search opened. Save it to keep it.';}$('favorite-dialog').close();}catch(err){$('favorite-error').textContent=err.message;}};
-</script></body></html>
+</script><script data-stable-mix>(() => {
+ const $id=id=>document.getElementById(id);
+ const mix=document.querySelector('.breakdown-grid'), t=$id('combinations'), c=$id('colors'), g=$id('geography'), mode=$id('geography-mode');
+ if(!mix||!t||!c||!g||!mode||typeof selectRows!=='function'||typeof render!=='function')return;
+ const panes=[t,c,g].map(x=>x.closest('.panel'));
+ const field=Object.hasOwn(filters,'state')?'state':'dealerState';
+ const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+ const picker=make('div','','mix-state-tools'), apply=make('button','Search selected'), clear=make('button','Clear states');
+ const count=make('span','','mix-state-count');
+ count.setAttribute('aria-live','polite');
+ for(const b of [apply,clear])b.type='button';
+ picker.append(count,apply,clear);
+ mode.closest('.panel-heading').after(picker);
+ g.tabIndex=0;g.setAttribute('aria-label','Geography results');
+ mix.classList.add('stable-mix');
+ let selected=null,lastApplied='',scroll=0,lastMode=mode.value,width=0,heights=[0,0];
+ const isStates=()=>mode.value==='state'||mode.value==='dealerState';
+ const current=()=>[...filters[field]];
+ const key=()=>JSON.stringify(current().sort());
+ const lockSize=()=>{
+  if(mix.clientWidth===0)return;
+  const now=mix.clientWidth;
+  if(Math.abs(width-now)>1){width=now;heights=[0,0];}
+  [t,c].forEach((x,i)=>{
+   const chrome=panes[i].getBoundingClientRect().height - x.getBoundingClientRect().height;
+   heights[i]=Math.max(heights[i],Math.ceil(x.scrollHeight+chrome));
+  });
+  mix.style.setProperty('--mix-widest-height', Math.max(heights[0],heights[1],190)+'px');
+  mix.style.setProperty('--mix-trim-height', Math.max(heights[0],85)+'px');
+  mix.style.setProperty('--mix-color-height', Math.max(heights[1],85)+'px');
+ };
+ const paint=()=>{
+  const values=selected||new Set(current());
+  count.textContent=values.size?values.size+' selected':'Select states';
+  apply.disabled=!values.size;
+  clear.disabled=!values.size&&!filters[field].size;
+  for(const b of g.querySelectorAll('[data-mix-state]'))b.setAttribute('aria-pressed',String(values.has(b.dataset.mixState)));
+ };
+ const commit=values=>{
+  filters[field]=new Set(values);selected=null;
+  if(typeof dealerSite!=='undefined')dealerSite=null;
+  window.favoriteSearches?.clearDealerConstraint?.();
+  if(typeof detailVin!=='undefined')detailVin=null;
+  page=0;render();sync();
+ };
+ apply.onclick=()=>{const v=selected||new Set(current());if(v.size)commit(v);};
+ clear.onclick=()=>commit([]);
+ g.addEventListener('scroll',()=>{if(isStates())scroll=g.scrollTop;});
+
+ const trimLadder=['LIGHT','LIGHT LONG RANGE','WIND','LAND','WAVE','GT LINE','GT'];
+ const drivetrains=['FWD','RWD','AWD'];
+ function barKey(button){
+  const label=button.firstElementChild.textContent;
+  const pieces=label.toUpperCase().split('\u00b7').map(s=>s.trim());
+  const drive=pieces.find(s=>drivetrains.includes(s))||(label.toUpperCase().match(/\b(FWD|RWD|AWD)\b/)||[])[0];
+  let trim=pieces[0].replace(/\s+W\/O?\s+NIGHTFALL.*$/,'').replace(/\s+NIGHTFALL.*$/,'').replace(/\s+\((?:LTR|LTS)\)$/,'').replace(/\s+\b(FWD|RWD|AWD)\b$/,'').replaceAll('-',' ').trim();
+  trim=({LT:'LIGHT',LTS:'LIGHT',LTR:'LIGHT LONG RANGE',GTL:'GT LINE','LIGHT SHORT RANGE':'LIGHT','LIGHT STANDARD RANGE':'LIGHT'})[trim]||trim;
+  return [trimLadder.includes(trim)?trimLadder.indexOf(trim):99,drivetrains.includes(drive)?drivetrains.indexOf(drive):99,label.includes('w/o Nightfall')?0:label.includes('w/ Nightfall')?1:2,label];
+ }
+ function sortTrims(){
+  const before=[...t.querySelectorAll(':scope > .bar-row')];
+  const after=before.map(b=>[b,barKey(b)]).sort(([,a],[,b])=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3].localeCompare(b[3])).map(([b])=>b);
+  if(after.some((b,i)=>b!==before[i]))t.append(...after);
+ }
+
+
+ function sync(){
+  sortTrims();
+  lockSize();
+  if(lastMode!==mode.value){lastMode=mode.value;scroll=0;selected=null;}
+  picker.hidden=!isStates();
+  if(!isStates())return;
+  if(lastApplied!==key()){lastApplied=key();selected=null;}
+  const orig=filters[field];let rows;
+  try{filters[field]=new Set();rows=selectRows();}finally{filters[field]=orig;}
+  const tally=new Map();
+  for(const r of rows)if(r[field])tally.set(r[field],(tally.get(r[field])||0)+1);
+  for(const s of current())if(!tally.has(s))tally.set(s,0);
+  if(selected)for(const s of selected)if(!tally.has(s))tally.set(s,0);
+  const max=Math.max(1,...tally.values()), f=document.createDocumentFragment();
+  for(const [s,n] of [...tally].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))){
+   const b=make('button','','bar-row');b.type='button';b.dataset.mixState=s;b.dataset.count=n;
+   b.title='Click to select; double-click to search only '+s;
+   b.setAttribute('aria-label',s+': '+n+' matching vehicles');
+   const bar=make('span','','bar-track'), fill=make('i');fill.style.width=(n/max*100)+'%';bar.append(fill);
+   b.append(make('span',s),make('strong',n.toLocaleString()),bar);
+   b.onclick=e=>{if(e.detail>1)return;if(!selected)selected=new Set(current());if(selected.has(s))selected.delete(s);else selected.add(s);paint();};
+   b.ondblclick=e=>{e.preventDefault();commit([s]);};
+   f.append(b);
+  }
+  if(!tally.size)f.append(make('p','No matching states','muted'));
+  const focused=document.activeElement?.dataset?.mixState;
+  g.replaceChildren(f);g.scrollTop=scroll;
+  if(focused)for(const b of g.querySelectorAll('[data-mix-state]'))if(b.dataset.mixState===focused){b.focus({preventScroll:true});break;}
+  paint();
+ }
+ // Both tracker families redraw these lists on normal search, filter, geography mode and reset.
+ const watcher=new MutationObserver(sync);
+ watcher.observe(t,{childList:true});watcher.observe(c,{childList:true});
+ $id('reset')?.addEventListener('click',()=>{selected=null;scroll=0;},true);
+ addEventListener('resize',lockSize);
+ sync();
+})();</script></body></html>
