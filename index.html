@@ -860,6 +860,13 @@ function dealerNameCell(td,name,url){
 "use strict";
 'use strict';
 const data=JSON.parse(document.getElementById('inventory-data').textContent),$=id=>document.getElementById(id);
+// Verified spelling for three dealer homepages; do not alter the saved capture.
+(() => {
+ const homes={'kingkiaoflaurel.com':'https://www.kingkiaoflaurel.com/','greenwaykiaattheavenues.com':'https://www.greenwaykiaattheavenues.com/','wws.wallacekiaofstuart.com':'https://www.wallacekiaofstuart.com/'};
+ const fix=v=>{if(typeof v!=='string')return v;const m=v.match(/^https?:\/\/([^/:?#]+)\/?$/i);if(!m)return v;const h=m[1].toLowerCase();return Object.hasOwn(homes,h)?homes[h]:v;};
+ for(const row of data.rows){if(Object.hasOwn(row,'dealerUrl'))row.dealerUrl=fix(row.dealerUrl);for(const link of row.dealerLinks||[])if(link.kind==='dealer_home')link.url=fix(link.url);}
+})();
+
 // Decorative approximation of paint families, not color-matched paint.
 const exteriorSwatch = (() => {
   const groups = {
@@ -994,7 +1001,7 @@ $('save-search').onclick=()=>{dialogMode='save';$('favorite-dialog-title').textC
 $('share-search').onclick=()=>{const fragment='#search='+encodeURIComponent(JSON.stringify(criteria())),isPublic=location.protocol==='https:'&&!['localhost','127.0.0.1'].includes(location.hostname);$('share-box').hidden=false;$('share-link').value=(isPublic?location.href.split('#')[0]:'')+fragment;$('share-note').textContent=isPublic?'Copy this URL to share these criteria.':'Copy this fragment and use Open shared search in another copy of this dashboard; this local file is not a shared URL.';};
 $('views').hidden=true;
 
-$('search').oninput=()=>{page=0;render();};$('reset').onclick=()=>{closeFilter();apply({view:'current',q:'',filters:{}});$('vehicle-detail').hidden=true;};$('geography-mode').onchange=render;$('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};$('close-detail').onclick=()=>$('vehicle-detail').hidden=true;$('returns-drill').onclick=()=>{apply({view:'returned',q:'',filters:{}});$('vehicle-table').scrollIntoView();};
+$('search').oninput=()=>{page=0;render();};$('reset').onclick=()=>{closeFilter();apply({view:'current',q:'',filters:{}});$('vehicle-detail').hidden=true;};$('geography-mode').onchange=()=>{const group=$('geography-mode').value;barChart('geography',selectRows(),r=>r[group],label=>filters[group]=new Set([label]));};$('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};$('close-detail').onclick=()=>$('vehicle-detail').hidden=true;$('returns-drill').onclick=()=>{apply({view:'returned',q:'',filters:{}});$('vehicle-table').scrollIntoView();};
 function csvCell(value){
  if(value===null||value===undefined)return '""';
  let text=typeof value==='number'&&Number.isFinite(value)?String(value):String(value);
@@ -1221,8 +1228,8 @@ $('favorite-form').onsubmit=e=>{e.preventDefault();try{const text=$('favorite-in
  }
 
 
- function sync(){
-  sortTrims();
+ function sync(sort=true){
+  if(sort)sortTrims();
   lockSize();
   if(lastMode!==mode.value){lastMode=mode.value;scroll=0;selected=null;}
   picker.hidden=!isStates();
@@ -1252,6 +1259,7 @@ $('favorite-form').onsubmit=e=>{e.preventDefault();try{const text=$('favorite-in
   paint();
  }
  // Both tracker families redraw these lists on normal search, filter, geography mode and reset.
+ mode.addEventListener('change',()=>sync(false));
  const watcher=new MutationObserver(sync);
  watcher.observe(t,{childList:true});watcher.observe(c,{childList:true});
  $id('reset')?.addEventListener('click',()=>{selected=null;scroll=0;},true);
