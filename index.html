@@ -240,6 +240,35 @@ body .favorite-searches .favorite-copy-help[open]{flex-basis:100%}
 body .favorite-searches .favorite-copy-help p{margin:5px 0;line-height:1.5}
 body .compact-favorite-meta{font-size:12px;color:var(--muted);margin-top:3px}
 body .combined-pricing>summary,body .ev3-about-pricing>summary{white-space:normal;overflow-wrap:anywhere}
+</style><style data-header-compact-v1>
+body header[hidden]{display:none!important}
+body header .compact-brand{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+body header .compact-brand strong{font-size:22px;line-height:1.2}
+body header .header-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+body .snapshot-strip{display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;margin:0 0 7px;color:var(--ink);font-size:14px;line-height:1.4}
+body .snapshot-line{font-weight:600;min-width:0;overflow-wrap:anywhere}
+body .snapshot-coverage{font-size:12px;color:var(--muted);max-width:100%;min-width:0}
+body .snapshot-coverage>summary{color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+body .snapshot-coverage[open]{flex:1 1 100%}
+body .snapshot-coverage .heading{display:block;margin:5px 0;padding:0}
+body .snapshot-coverage .snapshot-note,body .snapshot-coverage .readonly{color:inherit;margin:3px 0;display:block}
+body .snapshot-coverage .candidate-note{margin:6px 0;padding:8px}
+body .snapshot-coverage p,body .snapshot-coverage .coverage-copy{margin:4px 0;overflow-wrap:anywhere}
+body .snapshot-warnings{flex-basis:100%;font-size:13px;line-height:1.4}
+body .snapshot-warnings:empty{display:none}
+body .snapshot-warning{margin:2px 0;font-weight:600;color:#7e231b}
+body .snapshot-scope{margin:2px 0;font-weight:500;color:var(--ink)}
+body .health{justify-content:flex-start}
+body header .header-links a[aria-current="location"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+body header .header-links a:focus-visible,body .snapshot-coverage>summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media(max-width:700px){body header .header-links a{display:inline-flex;min-height:44px;align-items:center}body .snapshot-coverage>summary{display:flex;align-items:center;min-height:32px;list-style:none}body .snapshot-coverage>summary::before{content:'▸';margin-right:6px}body .snapshot-coverage[open]>summary::before{content:'▾'}}
+@media(max-width:500px){
+ body .snapshot-strip{display:block}
+ body .snapshot-line{display:inline}
+ body .snapshot-coverage:not([open]){display:inline}
+ body .snapshot-coverage:not([open])>summary{display:inline-block;min-height:24px;padding-block:3px;margin-left:6px;white-space:nowrap}
+ body .snapshot-coverage[open]{display:block}
+}
 </style></head>
 <body><header><div class="brand">EV6 <span>2027 Tracker</span></div><div class="header-links"><a href="#movement">Trends</a><a href="#inventory">Inventory</a><a href="#returns">Reappearances</a><a href="#research">Research</a></div><span class="readonly">Read-only daily snapshot</span></header>
 <main><div class="heading"><div><p class="eyebrow">KIA EV6 &middot; MODEL YEAR 2027 &middot; NATIONAL INVENTORY</p><h1>Inventory &amp; market movement</h1><p class="muted" id="capture"></p></div><div class="snapshot-note" id="freshness"></div></div>
@@ -1231,4 +1260,89 @@ $('favorite-form').onsubmit=e=>{e.preventDefault();try{const text=$('favorite-in
  let busy=false;const watcher=new MutationObserver(()=>sync());function observe(){for(const sp of panelSpecs)watcher.observe(sp.node,{childList:true});}
  function sync(){if(busy)return;busy=true;watcher.disconnect();try{if(lastMode!==mode.value){panelSpecs[2].pending=null;panelSpecs[2].scroll=0;lastMode=mode.value;}for(const sp of panelSpecs)draw(sp);lockSize();}finally{busy=false;observe();}}
  mode.addEventListener('change',()=>sync());$('reset')?.addEventListener('click',()=>{for(const sp of panelSpecs){sp.pending=null;sp.scroll=0;sp.lastClick=null;}},true);addEventListener('resize',lockSize);sync();
-})();</script></body></html>
+})();</script><script>
+(() => {
+ const root=document.querySelector('main'),header=document.querySelector('body>header'),heading=root?.querySelector(':scope > .heading'),metrics=document.getElementById('metrics'),health=root?.querySelector(':scope > .health');
+ if(!root||!header||!heading||!metrics||!health||!header.querySelector('.compact-brand'))throw Error('Unexpected snapshot header structure');
+ const create=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+ const legacy=typeof data.captured_at==='string';
+ const captured=legacy?data.captured_at:data.latest;
+ const profile=legacy?'ev6-'+data.model_year:(data.profile||'ev3-2027');
+ const profileParts=profile.match(/^(ev3|ev6|ev9|niro-ev)-(20\d\d)$/);
+ if(!profileParts)throw Error('Unexpected profile identity');
+ const model=profileParts[1]==='niro-ev'?'Niro EV':profileParts[1].toUpperCase();
+ const embedded=document.URL==='about:srcdoc'&&window.parent!==window;
+ const brand=header.querySelector('.compact-brand');
+ brand.replaceChildren(create('strong','',profileParts[2]+' Kia '+model+' Tracker'));
+ brand.setAttribute('role','heading');brand.setAttribute('aria-level','1');
+ if(embedded)header.hidden=true;
+ else {
+  const highlight=()=>{for(const anchor of header.querySelectorAll('.header-links a')){if(anchor.getAttribute('href')===location.hash)anchor.setAttribute('aria-current','location');else anchor.removeAttribute('aria-current');}};
+  window.addEventListener('hashchange',highlight);highlight();
+ }
+ const strip=create('div','snapshot-strip'),line=create('div','snapshot-line'),details=create('details','snapshot-coverage'),warnings=create('div','snapshot-warnings');
+ details.append(create('summary','','Coverage details'));
+ const addWarning=(text,kind='snapshot-warning')=>{if(text&&!Array.from(warnings.children).some(e=>e.textContent===text))warnings.append(create('p',kind,text));};
+ const knownState=new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '));
+ const knownText=v=>typeof v==='string'&&v.trim()&&!/^(unknown|n\/a|not supplied|none|—|-)$/i.test(v.trim());
+ const hasAccepted=legacy?Array.isArray(data.rows)&&!!captured:data.hasLocalCapture!==false&&!!captured;
+ const aware=typeof captured==='string'&&/(?:Z|[+-]\d{2}:\d{2})$/i.test(captured)&&Number.isFinite(Date.parse(captured));
+ const fmtDate=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'});
+ const fmtTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',hour12:true});
+ let dateText=hasAccepted&&aware?fmtDate.format(new Date(captured))+' · '+fmtTime.format(new Date(captured))+' ET':'time unknown';
+ let currentRows=null;
+ if(hasAccepted&&Array.isArray(data.rows)){
+  if(legacy&&data.rows.every(r=>typeof r.current==='boolean'||r.current===0||r.current===1))currentRows=data.rows.filter(r=>r.current);
+  else if(Array.isArray(data.views?.current)){const current=new Set(data.views.current);currentRows=data.rows.filter(r=>current.has(r.vin));if(currentRows.length!==current.size)currentRows=null;}
+ }
+ const locs=new Set(),states=new Set();let incompleteLocations=0,incompleteStates=0;
+ if(currentRows){
+  for(const r of currentRows){
+   const city=legacy?r.dealerCity:r.city,dealer=legacy?r.dealerName:r.dealer,state=legacy?r.dealerState:r.state;
+   if(knownState.has(state))states.add(state);else incompleteStates++;
+   if(knownText(city)&&knownText(dealer)&&knownState.has(state))locs.add(JSON.stringify([dealer,city,state]));else incompleteLocations++;
+  }
+ }
+ const geography=currentRows?locs.size.toLocaleString('en-US')+(incompleteLocations?' known dealer locations':' dealer locations')+' · '+states.size.toLocaleString('en-US')+(incompleteStates?' known states':states.has('DC')?' states/DC':' states'):'dealer locations unknown · states unknown';
+ line.textContent='Snapshot: '+dateText+' · All current listings: '+geography;
+ if(!hasAccepted)addWarning('No accepted inventory capture; current inventory and local sales estimates are unknown.');
+ else if(!aware)addWarning('Snapshot time unavailable or source offset is unknown.');
+ else if(Date.parse(captured)>Date.now())addWarning('Snapshot time is ahead of this device clock.');
+ if(incompleteLocations||incompleteStates)addWarning('Location coverage incomplete: '+incompleteLocations+' VINs missing a known dealer location; '+incompleteStates+' missing a known state.');
+ const c=data.coverage||{},done=legacy?c.completed:c.succeeded,expected=c.expected;
+ if(!Number.isInteger(done)||!Number.isInteger(expected)||expected<=0)addWarning('Search coverage unknown.');
+ else if(done!==expected)addWarning('Incomplete search coverage: '+done+'/'+expected+' searches complete.');
+ if(c.latestAttempt&&aware&&Date.parse(c.latestAttempt)>Date.parse(captured))addWarning('A later collection attempt exists; this snapshot is the latest accepted capture.');
+ const freshness=document.getElementById('freshness');const status=freshness?.textContent.trim()||'';
+ if(!/^(Latest validated daily snapshot|CURRENT\s*·\s*\d+ hours since capture)$/.test(status))addWarning(status||'Snapshot freshness unknown.');
+ if(data.synthetic)addWarning('SYNTHETIC DEMO ONLY. No real inventory, sales or acquisition.');
+ const hp=data.historyPolicy;
+ if(hp){
+  if(hp.diagnosticOnly)addWarning('Local diagnostic only, not a national inventory snapshot.');
+  if(!hp.comparisonAvailable)addWarning('Daily and estimated-sales comparisons unavailable until a comparable complete capture.');
+  const start=hp.firstValidGridDateEastern;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(start||'')){
+   const date=new Date(start+'T12:00:00-05:00');
+   if(Number.isFinite(date.getTime()))addWarning('Grid tracking began '+fmtDate.format(date)+'; earlier inventory, production and sales unknown.','snapshot-scope');
+  }else addWarning('Earlier grid history is unknown.','snapshot-scope');
+ }
+ const readOnly=header.querySelector('.readonly');
+ if(readOnly)details.append(readOnly);
+ if(heading.querySelector('#snapshot,#capture'))details.append(heading);
+ details.append(create('p','coverage-copy','Accepted capture timestamp: '+(typeof captured==='string'&&captured?captured:'Unknown')));
+ const coverageNode=health.firstElementChild;
+ if(!coverageNode||health.children.length!==2)throw Error('Unexpected coverage structure');
+ details.append(coverageNode);
+ const exact=Number.isInteger(done)&&Number.isInteger(expected)?done+'/'+expected+' searches complete':'Search completion unknown';
+ details.append(create('p','coverage-copy',exact+(legacy&&c.radius_miles?' · '+c.radius_miles+'-mile radius':'')+(legacy&&c.scope?' · '+c.scope:'')));
+ details.append(create('p','coverage-copy','Dealer locations and states are counted from the current accepted inventory; missing locations are not inferred.'));
+ const schedule=create('p','coverage-copy');schedule.id='snapshot-schedule';schedule.hidden=true;details.append(schedule);
+ for(const note of [...root.querySelectorAll(':scope > .candidate-note')]){
+  const strong=note.querySelector('strong')?.textContent.trim()||'';
+  if(/SYNTHETIC|ISOLATED CANDIDATE|not configured|not enabled|not been verified/i.test(strong))addWarning(strong);
+  details.append(note);
+ }
+ strip.append(line,details,warnings);
+ root.insertBefore(strip,metrics);
+})();
+</script></body></html>
