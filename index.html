@@ -269,6 +269,41 @@ body header .header-links a:focus-visible,body .snapshot-coverage>summary:focus-
  body .snapshot-coverage:not([open])>summary{display:inline-block;min-height:24px;padding-block:3px;margin-left:6px;white-space:nowrap}
  body .snapshot-coverage[open]{display:block}
 }
+</style><style data-inventory-viewport-v1>
+body .mix-heading-copy{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+body .breakdown-heading{align-items:baseline;gap:4px 12px}
+body .snapshot-coverage .sales-disclosure{display:block;margin:4px 0;color:inherit}
+@media(min-width:1200px){
+ body .metrics{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+ body .filters{gap:6px}
+ body .filters #selects{gap:6px}
+ body .filters .search input{width:clamp(190px,15.8vw,250px);max-width:100%}
+}
+@media(min-width:1051px){
+ body .stable-mix{align-items:stretch;--compact-mix-height:clamp(170px,23vh,218px)}
+ body .stable-mix>.panel,body .stable-mix>.panel:last-child{display:flex;flex-direction:column;height:var(--compact-mix-height);min-height:0!important;max-height:var(--compact-mix-height);overflow:visible}
+ body .stable-mix>.panel .panel-heading,body .stable-mix>.panel .mix-select-tools,body .stable-mix>.panel .mix-sort-tools{flex:none}
+ body .stable-mix>.panel :is(#combinations,#colors,#geography),body .ev3-compact-mix .stable-mix #geography[style]{display:block;flex:1 1 auto;min-height:0!important;height:auto!important;max-height:none!important;overflow:auto;scrollbar-gutter:stable;contain:none}
+ body .stable-mix>.panel:last-child{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+ body .stable-mix>.panel:last-child .panel-heading{grid-column:1/-1;grid-row:1}
+ body .stable-mix>.panel:last-child .mix-sort-tools{grid-column:1;grid-row:2;align-self:center;justify-content:flex-start}
+ body .stable-mix>.panel:last-child .mix-select-tools{grid-column:2;grid-row:2;align-self:center;justify-content:flex-end}
+ body .stable-mix>.panel:last-child #geography{grid-column:1/-1;grid-row:3}
+ body .stable-mix .bars{overscroll-behavior-y:contain}
+ body #vehicle-table .table-scroll{max-height:var(--inventory-table-cap,580px)!important}
+}
+@media(min-width:1051px) and (max-height:780px){
+ body .stable-mix{--compact-mix-height:158px}
+ body #vehicle-table tbody td{padding-top:4px;padding-bottom:4px}
+ body #vehicle-table .pagination{padding-top:4px;padding-bottom:4px}
+}
+@media(min-width:701px) and (max-width:1050px){
+ body .stable-mix>.panel:has(#combinations),body .stable-mix>.panel:has(#colors){display:flex;flex-direction:column;min-height:0!important;max-height:270px}
+ body .stable-mix>.panel :is(#combinations,#colors){flex:1 1 auto;min-height:0;max-height:none!important;overflow:auto;scrollbar-gutter:stable}
+}
+@media(max-width:700px){
+ body .breakdown-heading{flex-direction:column;align-items:flex-start;gap:4px}
+}
 </style></head>
 <body><header><div class="brand">EV6 <span>2027 Tracker</span></div><div class="header-links"><a href="#movement">Trends</a><a href="#inventory">Inventory</a><a href="#returns">Reappearances</a><a href="#research">Research</a></div><span class="readonly">Read-only daily snapshot</span></header>
 <main><div class="heading"><div><p class="eyebrow">KIA EV6 &middot; MODEL YEAR 2027 &middot; NATIONAL INVENTORY</p><h1>Inventory &amp; market movement</h1><p class="muted" id="capture"></p></div><div class="snapshot-note" id="freshness"></div></div>
@@ -1062,7 +1097,7 @@ function render(){
  const columns=[...baseColumns.filter(([key])=>!['dealerState','dealerZip'].includes(key)).map(c=>c[0]==='dealerCity'?['location','Location']:c[0]==='status'?['status','Status']:c),...compactPricingColumns,['pricingCompact','Pricing'],['sticker','Window sticker']],head=el('tr');for(const [key,title] of columns){const th=el('th');th.scope='col';if(compactPricingColumns.some(([k])=>k===key))th.classList.add('inventory-pricing-desktop');if(key==='pricingCompact'){th.classList.add('inventory-pricing-compact');th.textContent=title;head.append(th);continue;}if(key==='sticker'){th.textContent=title;head.append(th);continue;}th.setAttribute('aria-sort',sort===key?(direction===1?'ascending':'descending'):'none');const b=el('button',title+(sort===key?(direction===1?' ↑':' ↓'):''));b.onclick=()=>{direction=sort===key?-direction:1;sort=key;render();};th.append(b);head.append(th);}$('head').replaceChildren(head);$('body').replaceChildren();
  for(const r of rows.slice(page*pageSize,(page+1)*pageSize)){const tr=el('tr');for(const [key] of columns){const td=el('td');td.dataset.column=key;if(key==='pricingCompact'){inventoryPrices(td,r);}else if(key==='location'){td.textContent=inventoryLocation(r)||'—';}else if(key==='sticker'){const url=stickerUrl(r);if(url){const a=el('a','View sticker');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',`Window sticker for ${r.vin}`);td.append(a);}else td.textContent='-';}else if(key==='vin'){const star=el('button',favorites.includes(r.vin)?'★':'☆','star');star.setAttribute('aria-label',(favorites.includes(r.vin)?'Unfavorite ':'Favorite ')+r.vin);star.onclick=()=>{favorites=favorites.includes(r.vin)?favorites.filter(v=>v!==r.vin):[...favorites,r.vin];persist();render();};const b=el('button',r.vin,'vin-link');b.onclick=()=>details(r);td.append(star,b);}else if(key==='dealerName'){dealerNameCell(td,r.dealerName,r.dealerUrl);}else if(key==='status'){td.append(el('span',r.current?status(r.status):isPresumedSold(r)?'Presumed Sold':'Absent / Dropped','badge '+(!r.current?'absent':r.status==='IT'?'transit':'')));if(!r.current&&r.status)td.append(el('small','Last: '+status(r.status),'inventory-status-context'));}else if(compactPricingColumns.some(([k])=>k===key)){td.className='price-cell inventory-pricing-desktop';td.textContent=inventoryPrice(r,key);if(!r.current)td.append(el('small','Last observed'));}else if(key.endsWith('_seen')){td.classList.add('inventory-observation-date');td.textContent=inventoryDate(r[key]);}else if(key==='extColor'){exteriorSwatch.append(td,r.extColor,r.extColor||'Unknown');}else td.textContent=(key==='trim'?formatTrimName(r[key]):r[key])||'Unknown';tr.append(td);}$('body').append(tr);}
  if(!rows.length){const td=el('td','No matching vehicles. Reset filters or choose another view.','empty');td.colSpan=columns.length;const tr=el('tr');tr.append(td);$('body').append(tr);}$('page').textContent=`Page ${rows.length?page+1:0} / ${Math.ceil(rows.length/pageSize)}`;$('prev').disabled=page===0;$('next').disabled=(page+1)*pageSize>=rows.length;
- $('mix-caption').textContent=rows.length+' matching vehicles · Select a bar to narrow this view';barChart('combinations',rows,r=>r.trim+' · '+r.drivetrain,label=>{const [t,d]=label.split(' · ');filters.trim=new Set([t]);filters.drivetrain=new Set([d]);});barChart('colors',rows,r=>r.extColor,label=>filters.extColor=new Set([label]));const group=$('geography-mode').value;barChart('geography',rows,r=>r[group],label=>filters[group]=new Set([label]));
+ $('mix-caption').textContent=rows.length+' matching vehicles';barChart('combinations',rows,r=>r.trim+' · '+r.drivetrain,label=>{const [t,d]=label.split(' · ');filters.trim=new Set([t]);filters.drivetrain=new Set([d]);});barChart('colors',rows,r=>r.extColor,label=>filters.extColor=new Set([label]));const group=$('geography-mode').value;barChart('geography',rows,r=>r[group],label=>filters[group]=new Set([label]));
 }
 function barChart(id,rows,key,choose){const counts=new Map();for(const r of rows){const k=key(r)||'Unknown';counts.set(k,(counts.get(k)||0)+1);}const max=Math.max(1,...counts.values());$(id).replaceChildren();for(const [label,n] of [...counts].sort((a,b)=>b[1]-a[1])){const b=el('button',undefined,'bar-row'),track=el('span',undefined,'bar-track'),fill=el('i');fill.style.width=n/max*100+'%';track.append(fill);b.append(el('span',id==='combinations'?formatTrimCombination(label):label),el('strong',n),track);b.onclick=()=>{choose(label);page=0;render();};$(id).append(b);}if(!counts.size)$(id).append(el('p','No matching observations.','muted'));}
 function addLink(parent,title,url){try{const u=new URL(url);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return;const a=el('a',title);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a,document.createTextNode(' · '));}catch{}}
@@ -1344,5 +1379,49 @@ $('favorite-form').onsubmit=e=>{e.preventDefault();try{const text=$('favorite-in
  }
  strip.append(line,details,warnings);
  root.insertBefore(strip,metrics);
+})();
+
+(() => {
+ const main=document.querySelector('main'),health=main?.querySelector(':scope > .health'),coverage=main?.querySelector('.snapshot-coverage');
+ if(!health||!coverage||health.childElementCount!==1||health.firstElementChild.textContent!=='Confirmed retail sales: no independent transaction data')throw Error('Unexpected sales disclosure seam');
+ const sales=health.firstElementChild;sales.classList.add('sales-disclosure');coverage.append(sales);health.remove();
+ const panel=document.getElementById('vehicle-table'),table=panel?.querySelector('.table-scroll'),pager=panel?.querySelector('.pagination'),metrics=document.getElementById('metrics'),inventory=document.getElementById('inventory'),mix=main.querySelector('.stable-mix'),results=panel?.querySelector('.results'),strip=main.querySelector('.snapshot-strip'),heading=main.querySelector('.breakdown-heading');
+ if(!panel||!table||!pager||!metrics||!inventory||!mix||!results||!strip||!heading)throw Error('Unexpected inventory viewport layout');
+ const desktop=matchMedia('(min-width:1051px)');
+ // Keep at least the sticky table header and three complete data rows. Shorter lists keep their own intrinsic height.
+ // The absolute document coordinate (including a parent iframe's actual inner viewport) is independent of user scrolling.
+ let queued=false,cap=0;
+ function fit(){
+   queued=false;
+   if(!desktop.matches){table.style.removeProperty('--inventory-table-cap');cap=0;return;}
+   const head=table.querySelector('thead'),body=table.querySelector('tbody');
+   const rows=body?[...body.querySelectorAll(':scope > tr')].slice(0,3):[];
+   const rowHeight=rows.reduce((n,r)=>n+r.getBoundingClientRect().height,0);
+   const horizontal=table.scrollWidth>table.clientWidth?18:2;
+   const minimum=Math.ceil((head?.getBoundingClientRect().height||35)+Math.max(rowHeight,rows.length?0:34)+horizontal+4);
+   const rect=table.getBoundingClientRect(),p=pager.getBoundingClientRect();
+   const gap=Math.max(0,p.top-rect.bottom);
+   const top=rect.top+window.scrollY;
+   const available=Math.floor(window.innerHeight-top-p.height-gap-8);
+   const legacy=typeof data.captured_at==='string',standalone=document.URL!=='about:srcdoc';
+   const limit=(legacy||standalone)?580:Math.floor(window.innerHeight*.44);
+   const next=Math.max(minimum,Math.min(limit,available));
+   if(next!==cap){cap=next;table.style.setProperty('--inventory-table-cap',next+'px');}
+ }
+ const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(fit);}};
+ const ro=new ResizeObserver(schedule);
+ for(const node of [metrics,inventory,mix,results,pager,strip,heading,table.querySelector('thead')])if(node)ro.observe(node);
+ const mo=new MutationObserver(schedule);
+ const tbody=table.querySelector('tbody');if(tbody)mo.observe(tbody,{childList:true,subtree:true});
+ window.addEventListener('resize',schedule);desktop.addEventListener('change',schedule);schedule();
+ // Native standalone anchor keeps its URL and modifier-click behavior; an intentional Inventory click aligns the section.
+ // Browsers sometimes leave a partly visible native hash target almost in place, hiding pagination on short desktops.
+ if(document.URL!=='about:srcdoc'){
+  const inventoryLink=document.querySelector('body>header .header-links a[href="#inventory"]');
+  inventoryLink?.addEventListener('click',event=>{
+   if(!desktop.matches||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   requestAnimationFrame(()=>{if(location.hash==='#inventory')inventory.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
+  });
+ }
 })();
 </script></body></html>
